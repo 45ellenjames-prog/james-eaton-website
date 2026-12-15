@@ -1,9 +1,9 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
-import { SITE } from '../site';
+import { SITE, isLive } from '../site';
 
 export async function GET(context) {
-  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  const posts = (await getCollection('blog', isLive)).sort((a, b) => +b.data.date - +a.data.date);
   return rss({
     title: SITE.name,
     description: SITE.description,

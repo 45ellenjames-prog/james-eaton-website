@@ -1,0 +1,45 @@
+# Publishes scheduled posts: every morning, if a post's publish date has
+# arrived since yesterday, this makes a tiny commit so Cloudflare rebuilds
+# the site and the post goes live.
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: '20 7 * * *' # 07:20 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for posts due since the last run
+        id: due
+        run: |
+          node -e '
+            const fs = require("fs");
+            const dir = "src/content/blog";
+            const now = Date.now(), since = now - 26 * 3600 * 1000;
+            const due = fs.readdirSync(dir).filter(f => f.endsWith(".md")).filter(f => {
+              const t = fs.readFileSync(dir + "/" + f, "utf8");
+              const fm = t.split("---")[1] || "";
+              if (/^draft:\s*true/m.test(fm)) return false;
+              const m = fm.match(/^date:\s*["\x27]?([^"\x27\n]+)/m);
+              const d = m ? Date.parse(m[1]) : NaN;
+              return d > since && d <= now;
+            });
+            console.log("Due:", due.join(", ") || "none");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "due=" + (due.length ? "yes" : "no") + "\n");
+          '
+      - name: Trigger a rebuild
+        if: steps.due.outputs.due == 'yes'
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .last-publish
+          git config user.name "Scheduled publish"
+          git config user.email "actions@users.noreply.github.com"
+          git add .last-publish
+          git commit -m "Publish scheduled posts"
+          git push

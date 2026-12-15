@@ -43,3 +43,8 @@ export const readingTime = (body = '') =>
 
 export const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// A post is live when it isn't a draft and its publish date has arrived.
+// Future-dated posts stay hidden until a rebuild on or after their date.
+export const isLive = (p: { data: { draft?: boolean; date: Date } }) =>
+  !p.data.draft && p.data.date.getTime() <= Date.now();
