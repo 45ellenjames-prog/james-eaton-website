@@ -5,7 +5,7 @@ export const SITE = {
   description:
     'Practical marketing strategy, trends and career lessons from James Eaton, a marketing leader with 10+ years across the UK and Middle East.',
   email: 'james@james-eaton.com',
-  linkedin: 'https://www.linkedin.com/in/dxb-james-eaton',
+  linkedin: 'https://www.linkedin.com/in/marketing-james-eaton/',
   // Newsletter: paste the form action URL from Buttondown, MailerLite etc.
   // e.g. 'https://buttondown.com/api/emails/embed-subscribe/YOUR-USERNAME'
   // Leave empty to show a "follow on LinkedIn" prompt instead.
