@@ -9,7 +9,7 @@ export const SITE = {
   // Newsletter: paste the form action URL from Buttondown, MailerLite etc.
   // e.g. 'https://buttondown.com/api/emails/embed-subscribe/YOUR-USERNAME'
   // Leave empty to show a "follow on LinkedIn" prompt instead.
-  newsletterAction: '',
+  newsletterAction: 'https://assets.mailerlite.com/jsonp/2870373/forms/206927671942186176/subscribe',
 };
 
 export const PILLARS = [
