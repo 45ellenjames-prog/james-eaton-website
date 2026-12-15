@@ -1,0 +1,109 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { SITE, fmtDate, readingTime, slugify } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1], all: posts },
+  }));
+}
+const { post, newer, older, all } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const related = all
+  .filter((p) => p.id !== post.id && (d.category ? p.data.category === d.category : true))
+  .slice(0, 3);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  author: { '@type': 'Person', name: SITE.author, url: 'https://www.james-eaton.com/' },
+  image: d.cover ? new URL(d.cover, Astro.site).href : undefined,
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+<Base title={d.title} description={d.description} image={d.cover} type="article">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <article>
+    <header class="wrap post-head">
+      <a href="/blog/" class="back">← All posts</a>
+      <p class="meta">
+        {d.category && <a class="cat" href={`/blog/category/${slugify(d.category)}/`}>{d.category}</a>}
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        <span>{readingTime(post.body)} min read</span>
+      </p>
+      <h1>{d.title}</h1>
+      {d.description && <p class="standfirst">{d.description}</p>}
+    </header>
+    {d.cover && <div class="wrap cover"><img src={d.cover} alt="" /></div>}
+    <div class="prose">
+      <Content />
+      {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
+      <aside class="author">
+        <img src="/mark.png" alt="" width="133" height="232" />
+        <div>
+          <p><b>James Eaton</b> is a marketing leader with 10+ years across the UK and Middle East, writing about strategy, trends and the craft of getting marketing done.</p>
+          <p><a href={SITE.linkedin}>Connect on LinkedIn</a> · <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <nav class="wrap pager" aria-label="More posts">
+    {older ? <a href={`/blog/${older.id}/`}><small>Older</small>{older.data.title}</a> : <span />}
+    {newer ? <a href={`/blog/${newer.id}/`} class="r"><small>Newer</small>{newer.data.title}</a> : <span />}
+  </nav>
+
+  {related.length > 0 && (
+    <section class="wrap rel">
+      <h2>Keep reading</h2>
+      <div class="grid">{related.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  )}
+  <div class="spacer"></div>
+  <Newsletter />
+</Base>
+
+<style>
+  .post-head { max-width: 860px; padding-top: clamp(32px, 5vw, 64px); }
+  .back { color: var(--muted); text-decoration: none; font-size: 15px; } .back:hover { color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 14px; margin: 22px 0 14px; }
+  .cat { color: var(--accent); font-weight: 700; text-decoration: none; }
+  h1 { font-size: clamp(40px, 6vw, 76px); text-transform: uppercase; }
+  .standfirst { font-size: clamp(19px, 2.2vw, 23px); color: #d7d2ca; margin: 8px 0 0; }
+  .cover { max-width: 1100px; margin-top: 36px; }
+  .cover img { width: 100%; border-radius: 20px; border: 1px solid var(--line); }
+  .prose { width: min(720px, 100% - 40px); margin: 48px auto 0; font-size: 18.5px; line-height: 1.75; color: #e6e2dc; }
+  .prose :global(h2), .prose :global(h3), .prose :global(h4) { font-family: var(--display); text-transform: uppercase; color: var(--ink); margin: 1.8em 0 .5em; line-height: 1.1; }
+  .prose :global(h2) { font-size: 36px; } .prose :global(h3) { font-size: 30px; } .prose :global(h4) { font-size: 24px; }
+  .prose :global(p) { margin: 0 0 1.25em; }
+  .prose :global(a) { color: var(--accent); text-underline-offset: 3px; }
+  .prose :global(img) { border-radius: 14px; margin: 1.6em auto .6em; }
+  .prose :global(img + em), .prose :global(p:has(> img) + p) { font-size: 15px; color: var(--muted); }
+  .prose :global(blockquote) { border-left: 3px solid var(--accent); margin: 1.5em 0; padding: .2em 0 .2em 1.2em; font-size: 22px; color: var(--ink); }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.2em; margin: 0 0 1.25em; }
+  .prose :global(li) { margin-bottom: .4em; } .prose :global(li::marker) { color: var(--accent); }
+  .prose :global(strong) { color: var(--ink); }
+  .tags { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0 !important; }
+  .tags li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; color: var(--muted); margin: 0 !important; }
+  .author { display: flex; gap: 18px; align-items: flex-start; margin-top: 40px; padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); font-size: 16px; line-height: 1.6; }
+  .author img { width: 56px; height: 56px; object-fit: contain; padding: 8px; border-radius: 12px; background: var(--bg); margin: 0; flex: none; }
+  .author p { margin: 0 0 .5em; }
+  .pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 64px; }
+  .pager a { text-decoration: none; padding: 20px; border: 1px solid var(--line); border-radius: 16px; font-weight: 600; }
+  .pager a:hover { border-color: var(--accent); }
+  .pager small { display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .pager .r { text-align: right; }
+  .rel { margin-top: 72px; }
+  .rel h2 { font-size: clamp(34px, 5vw, 52px); text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+  .spacer { height: 96px; }
+  @media (max-width: 600px) { .pager { grid-template-columns: minmax(0, 1fr); } .pager .r { text-align: left; } }
+</style>

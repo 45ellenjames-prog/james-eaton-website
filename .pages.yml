@@ -1,0 +1,47 @@
+# Pages CMS: the online editor for this site (https://app.pagescms.org)
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    filename: '{primary}.md'
+    view:
+      fields: [title, date, category]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Publish date
+        type: date
+        required: true
+        options:
+          time: true
+      - name: description
+        label: Short summary (shown on cards and Google)
+        type: text
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [Trends & Insights, Strategy & Execution, Lessons from My Career, Marketing Toolbox]
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: cover
+        label: Cover image
+        type: image
+      - name: draft
+        label: Draft (hide from the site)
+        type: boolean
+      - name: body
+        label: Post
+        type: rich-text

@@ -1,0 +1,114 @@
+---
+import { SITE } from '../site';
+interface Props { title?: string; description?: string; image?: string; type?: string }
+const { title, description = SITE.description, image = '/logo.png', type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | James Eaton`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&display=swap" rel="stylesheet" />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a href="/" class="brand" aria-label="Eaton on Marketing home">
+        <img src="/mark.png" alt="" width="23" height="40" />
+        <span>Eaton on<br /><b>Marketing</b></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+        <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+        <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+        <a href={SITE.linkedin} class="pill" rel="me">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-big">Want to talk marketing?</p>
+        <p class="muted">Projects, speaking or just a good conversation about what’s working right now.</p>
+        <p><a class="btn" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      </div>
+      <div class="foot-links">
+        <a href="/blog/">All posts</a>
+        <a href="/rss.xml">RSS feed</a>
+        <a href={SITE.linkedin}>LinkedIn</a>
+      </div>
+    </div>
+    <div class="wrap foot-base muted">© {new Date().getFullYear()} James Eaton · Eaton on Marketing</div>
+  </footer>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #141414;
+    --panel: #1d1d1d;
+    --line: #2e2e2e;
+    --ink: #f4f1ec;
+    --muted: #a39e96;
+    --accent: #ff6123;
+    --accent-ink: #141414;
+    --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+    --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 90px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+  .muted { color: var(--muted); }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; z-index: 99; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: .005em; margin: 0 0 .4em; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 999px; min-height: 44px; transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .kicker { color: var(--accent); font-weight: 700; font-size: 14px; margin: 0 0 10px; }
+
+  .site-head { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 13px; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }
+  .brand b { color: var(--accent); font-weight: 600; }
+  nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  nav a { text-decoration: none; padding: 10px 12px; border-radius: 999px; font-weight: 500; font-size: 15px; }
+  nav a:hover, nav a[aria-current] { color: var(--accent); }
+  nav .pill { border: 1px solid var(--line); }
+  @media (max-width: 560px) { .brand span { display: none; } nav a { padding: 10px 8px; } }
+
+  .site-foot { border-top: 1px solid var(--line); margin-top: 96px; padding: 64px 0 28px; }
+  .foot-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .foot-big { font-family: var(--display); font-size: clamp(36px, 6vw, 64px); line-height: 1; margin: 0 0 12px; }
+  .foot-links { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .foot-links a { text-decoration: none; padding: 4px 0; } .foot-links a:hover { color: var(--accent); }
+  .foot-base { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+  @media (max-width: 700px) { .foot-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,32 @@
+---
+import PostCard from './PostCard.astro';
+import { PILLARS, slugify } from '../site';
+const { posts, title, intro, active } = Astro.props;
+---
+<section class="wrap list">
+  <p class="kicker">The blog</p>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
+  <nav class="chips" aria-label="Categories">
+    <a href="/blog/" aria-current={!active ? 'page' : undefined}>All</a>
+    {PILLARS.map((p) => (
+      <a href={`/blog/category/${slugify(p.name)}/`} aria-current={active === p.name ? 'page' : undefined}>{p.name}</a>
+    ))}
+  </nav>
+  {posts.length ? (
+    <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
+  ) : (
+    <p class="muted">No posts here yet. New ones are on the way.</p>
+  )}
+</section>
+
+<style>
+  .list { padding-top: clamp(40px, 6vw, 72px); }
+  h1 { font-size: clamp(56px, 9vw, 110px); text-transform: uppercase; margin-bottom: 12px; }
+  .intro { color: var(--muted); max-width: 60ch; font-size: 19px; margin: 0 0 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 32px; justify-content: flex-start; }
+  .chips a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: 500; }
+  .chips a:hover { border-color: var(--accent); }
+  .chips a[aria-current] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+</style>

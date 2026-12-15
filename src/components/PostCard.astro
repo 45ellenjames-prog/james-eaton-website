@@ -1,0 +1,30 @@
+---
+import { fmtDate, readingTime } from '../site';
+const { post, big = false } = Astro.props;
+const d = post.data;
+---
+<article class:list={['card', { big }]}>
+  <a href={`/blog/${post.id}/`} class="card-link">
+    {d.cover ? <img src={d.cover} alt="" loading="lazy" decoding="async" /> : <div class="ph">Eaton on Marketing</div>}
+    <div class="card-body">
+      <p class="meta">{d.category && <span class="cat">{d.category}</span>}<span>{fmtDate(d.date)}</span><span>{readingTime(post.body)} min read</span></p>
+      <h3>{d.title}</h3>
+      {big && d.description && <p class="desc">{d.description}</p>}
+    </div>
+  </a>
+</article>
+
+<style>
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card-link { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  img, .ph { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; background: #000; }
+  .ph { display: grid; place-items: center; font-family: var(--display); color: var(--accent); font-size: 22px; }
+  .card-body { padding: 18px 20px 22px; }
+  h3 { font-size: 24px; margin: 0; }
+  .big h3 { font-size: clamp(30px, 4vw, 44px); }
+  .big .card-body { padding: 24px 28px 30px; }
+  .desc { color: var(--muted); margin: 12px 0 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .cat { color: var(--accent); font-weight: 700; }
+</style>

@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE } from '../site';
+
+const roles = [
+  { when: 'Now', title: 'Senior Account Manager', org: 'Think B2B Marketing', place: 'UK',
+    text: 'My current role, working with B2B clients back in the UK.' },
+  { when: '2025–2026', title: 'Marketing Director', org: 'Yolk Brands', place: 'Dubai',
+    text: 'Led a 13-person marketing team across a multi-brand F&B portfolio (Pickl, Bombard and Southport), covering group strategy, integrated campaigns, performance marketing, delivery-platform partnerships and international franchise markets.' },
+  { when: '2025', title: 'Head of Agency', org: 'Four4 Creatives', place: 'Dubai',
+    text: 'Set the strategic direction of a content-first agency for hospitality, retail and lifestyle clients, ran client relationships and performance campaigns, and rolled out Asana and automation to cut turnaround times.' },
+  { when: '2023–2025', title: 'Marketing Manager', org: 'Expo City Dubai (TGP International)', place: 'Dubai',
+    text: 'Marketing for 20+ F&B outlets and major events including COP28, Winter City, Hai Ramadan and Brunch City. Led the business-wide Asana rollout and was named Global Employee of the Quarter (Jul–Sep 2024).' },
+  { when: '2022–2024', title: 'Director of Marketing (founding partner)', org: 'XMarketing Ltd', place: 'UK',
+    text: 'Helped grow a start-up into a social and digital agency, managing accounts for clients from social media personalities and sports facilities to TV shows and sole traders.' },
+  { when: '2021–2023', title: 'Marketing Transformation Specialist · Digital Project Specialist', org: 'PokerStars', place: 'UK',
+    text: 'Improved efficiency across the marketing department after researching processes with stakeholders at every level, having first managed end-to-end creative delivery for Casino and Poker campaigns.' },
+  { when: '2017–2021', title: 'Marketing Manager', org: 'Leeds Rhinos', place: 'UK',
+    text: 'Ran acquisition and retention campaigns across paid and organic social, email, CRM, print and outdoor, planned match days and events, and reported to the board. Took online ticket sales from 25% to over 50% of the total.' },
+];
+
+const highlights = [
+  { big: '134', label: 'venues in the F&B marketing plan led for COP28, working with stakeholders including the United Nations' },
+  { big: '13', label: 'people in the marketing team led at Yolk Brands' },
+  { big: '25% → 50%+', label: 'share of Leeds Rhinos ticket sales made online during my time at the club' },
+  { big: 'Q3 2024', label: 'Global Employee of the Quarter at TGP International' },
+];
+
+const work = [
+  'COP28 F&B marketing, Expo City Dubai',
+  'Brunch City, Expo City Dubai',
+  'PokerStars × Red Bull Racing',
+  'PokerStars World Championship of Online Poker (WCOOP)',
+  'PokerStars Casino “Epic Downtime Spin of the Day” (UK & RO)',
+  'Leeds Rhinos stadium redevelopment: digital and audio',
+  'Leeds Rhinos season membership campaigns',
+];
+
+const skills = [
+  'Marketing strategy', 'Omnichannel campaigns', 'Performance marketing (Meta & Google)', 'Brand management',
+  'Team leadership', 'Workflow & process design', 'Asana & marketing automation', 'Project management',
+  'Social media marketing', 'International & franchise marketing', 'Client & account management', 'Creative direction',
+];
+---
+<Base title="About James" description="James Eaton is a Senior Account Manager at Think B2B Marketing and a marketing leader with 10+ years across sport, hospitality, F&B and agencies in the UK and Dubai.">
+  <section class="wrap intro">
+    <div class="photo">
+      <img src="/james.webp" alt="James Eaton" width="250" height="250" />
+    </div>
+    <div>
+      <p class="kicker">About James</p>
+      <h1>Marketing leader. Process nerd. Sports fan.</h1>
+      <p class="lede">I’m James Eaton, Senior Account Manager at <b>Think B2B Marketing</b>. I’ve spent 10+ years in marketing across the UK and Dubai, in sport, hospitality, F&amp;B, entertainment and agencies.</p>
+      <p>My work sits where creative ideas meet operational structure: building the strategy, then the systems, workflows and teams that let it actually get delivered. I’ve led campaigns for COP28, run a 13-person marketing team across a multi-brand restaurant group, headed up a Dubai agency and spent four years marketing Leeds Rhinos.</p>
+      <p>Eaton on Marketing is where I share what I’ve learned: practical takes on strategy, trends and tools, minus the fluff.</p>
+      <div class="cta">
+        <a class="btn" href={SITE.linkedin}>Connect on LinkedIn</a>
+        <a class="btn ghost" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap hl">
+    {highlights.map((h) => (
+      <div><b>{h.big}</b><span>{h.label}</span></div>
+    ))}
+  </section>
+
+  <section class="wrap career">
+    <h2>Career</h2>
+    <ol>
+      {roles.map((r, i) => (
+        <li class:list={{ now: i === 0 }}>
+          <span class="when">{r.when}</span>
+          <div>
+            <h3>{r.title}</h3>
+            <p class="org">{r.org} · {r.place}</p>
+            <p>{r.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="earlier muted">Earlier: Lecturer at Leeds Beckett University, and customer experience and ticketing roles at Huddersfield Town.</p>
+  </section>
+
+  <section class="wrap two">
+    <div>
+      <h2>Selected work</h2>
+      <ul class="list">{work.map((w) => <li>{w}</li>)}</ul>
+    </div>
+    <div>
+      <h2>What I do</h2>
+      <ul class="chips">{skills.map((s) => <li>{s}</li>)}</ul>
+      <h2 class="edu-h">Education</h2>
+      <ul class="list">
+        <li>MA Sports Business, Leeds Beckett University (2017)</li>
+        <li>BSc (Hons) Sports Business Management, 2:1, Leeds Beckett University (2015)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap off">
+    <h2>Away from work</h2>
+    <p>You’ll usually find me out on long walks with my two dogs, watching as many different sports as I can fit in, or planning the next trip somewhere new.</p>
+  </section>
+
+  <div class="spacer"></div>
+  <Newsletter />
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.4fr); gap: clamp(28px, 6vw, 80px); align-items: center; padding-top: clamp(40px, 6vw, 80px); }
+  .photo img { width: 100%; max-width: 380px; aspect-ratio: 1; object-fit: cover; border-radius: 24px; box-shadow: 14px 14px 0 var(--accent); }
+  h1 { font-size: clamp(44px, 6.5vw, 84px); text-transform: uppercase; }
+  .lede { font-size: clamp(19px, 2vw, 22px); color: var(--ink); }
+  .intro p:not(.kicker) { color: #d7d2ca; max-width: 62ch; }
+  .lede b { color: var(--accent); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  @media (max-width: 800px) { .intro { grid-template-columns: minmax(0, 1fr); } .photo img { max-width: 280px; } }
+
+  .hl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-top: clamp(56px, 8vw, 96px); }
+  .hl div { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .hl b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5vw, 56px); color: var(--accent); line-height: 1; margin-bottom: 10px; }
+  .hl span { color: var(--muted); font-size: 15px; }
+
+  h2 { font-size: clamp(34px, 5vw, 52px); text-transform: uppercase; }
+  .career { margin-top: clamp(56px, 8vw, 96px); }
+  ol { list-style: none; padding: 0; margin: 24px 0 0; border-left: 2px solid var(--line); }
+  ol li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; padding: 0 0 36px 28px; position: relative; }
+  ol li::before { content: ''; position: absolute; left: -8px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+  ol li.now::before { background: var(--accent); border-color: var(--accent); }
+  .when { color: var(--accent); font-weight: 700; padding-top: 4px; }
+  h3 { font-size: 28px; text-transform: uppercase; margin: 0 0 4px; }
+  .org { font-weight: 600; margin: 0 0 8px; }
+  ol p:last-child { color: var(--muted); margin: 0; max-width: 70ch; }
+  .earlier { margin: 0; }
+  @media (max-width: 640px) { ol li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 80px); margin-top: clamp(56px, 8vw, 96px); }
+  @media (max-width: 800px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .list { padding: 0; list-style: none; margin: 0; }
+  .list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .list li::before { content: '✦'; color: var(--accent); margin-right: 10px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 15px; }
+  .edu-h { margin-top: 40px; }
+
+  .off { margin-top: clamp(56px, 8vw, 96px); }
+  .off p { max-width: 62ch; }
+  .off p { font-size: 19px; color: #d7d2ca; }
+  .spacer { height: 64px; }
+</style>
